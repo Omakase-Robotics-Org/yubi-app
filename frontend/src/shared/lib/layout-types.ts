@@ -59,6 +59,10 @@ export const DEFAULT_TELEOP_VIEWS: ViewsConfig = {
     main_area: [
       {
         type: "row",
+        items: [{ type: "current-task-banner", span: 2 }],
+      },
+      {
+        type: "row",
         items: [{ type: "camera", ref: "*main*", span: 2, overlay: true }],
       },
       {
@@ -70,6 +74,7 @@ export const DEFAULT_TELEOP_VIEWS: ViewsConfig = {
       },
     ],
     sidebar: [
+      { type: "camera-health" },
       { type: "task-information" },
       { type: "status-card" },
       { type: "3d-model" },

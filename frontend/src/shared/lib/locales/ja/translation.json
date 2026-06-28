@@ -326,6 +326,28 @@
     "unknownCamera": "不明なカメラ",
     "notConfigured": "{{label}} が設定されていません"
   },
+  "cameraHealth": {
+    "title": "カメラ状態",
+    "fps": "{{fps}} fps",
+    "noCamera": "カメラなし",
+    "frameStopped": "フレーム停止",
+    "lowFps": "低FPS",
+    "slot": {
+      "center": "中央",
+      "left": "左",
+      "right": "右"
+    }
+  },
+  "currentTaskBanner": {
+    "task": "タスク",
+    "noTask": "タスク未割当",
+    "recording": "録画中",
+    "currentSubtask": "現在のサブタスク",
+    "progress": "({{completed}}/{{total}})",
+    "noActiveSubtask": "進行中のサブタスクなし",
+    "next": "次",
+    "doubleClickGuide": "サブタスクの切り替え時に右グリッパーをダブルクリックして境界をマークしてください。"
+  },
   "tfVisualizer": {
     "hostNotConfigured": "このロボットには接続設定（host）が構成されていません。",
     "title": "TFビジュアライザー"
