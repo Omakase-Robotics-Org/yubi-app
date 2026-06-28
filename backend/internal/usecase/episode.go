@@ -141,6 +141,15 @@ func (e *episode) BulkCreate(ctx context.Context, input EpisodeCreateInput, coun
 		}
 	}
 
+	// Reject episode creation for cancelled tasks
+	task, err := e.taskRepo.GetByID(ctx, e.db, input.TaskID)
+	if err != nil {
+		return nil, err
+	}
+	if task.Status != nil && *task.Status == openapi.TaskStatusCanceled {
+		return nil, apperror.NewError(apperror.NewMessage(apperror.CodeBadRequest, "cannot create episodes for a cancelled task"))
+	}
+
 	// Validate that location_id matches the robot's location
 	robot, err := e.rr.GetByID(ctx, e.db, input.RobotID)
 	if err != nil {
@@ -316,23 +325,49 @@ func (e *episode) mergeGradeAggregates(ctx context.Context, episodes model.Episo
 }
 
 func (e *episode) Update(ctx context.Context, input EpisodeUpdateInput) (model.Episode, error) {
-	ep, err := e.repo.GetByID(ctx, e.db, input.ID)
-	if err != nil {
-		return model.Episode{}, err
-	}
+	var result model.Episode
 
-	ep, err = e.update(ctx, ep, input)
-	if err != nil {
-		return model.Episode{}, err
-	}
+	err := e.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		ep, err := e.repo.GetByID(ctx, tx, input.ID)
+		if err != nil {
+			return err
+		}
 
-	result, err := e.repo.Update(ctx, e.db, ep)
+		ep, err = e.update(ctx, ep, input)
+		if err != nil {
+			return err
+		}
+
+		result, err = e.repo.Update(ctx, tx, ep)
+		if err != nil {
+			return err
+		}
+
+		// If the episode transitioned to a terminal state, release the robot from Busy.
+		isTerminal := ep.Status == openapi.EpisodeCollectionStatusCancel ||
+			ep.Status == openapi.EpisodeCollectionStatusCompleted
+		if isTerminal && ep.RobotID != "" {
+			robot, err := e.rr.GetByID(ctx, tx, ep.RobotID)
+			if err != nil {
+				return err
+			}
+			if robot.ActiveEpisodeID != nil && *robot.ActiveEpisodeID == ep.IDNatural {
+				if err := robot.EndTeleoperation(); err == nil {
+					if _, err := e.rr.Update(ctx, tx, robot); err != nil {
+						return err
+					}
+				}
+			}
+		}
+
+		return nil
+	})
 	if err != nil {
 		return model.Episode{}, err
 	}
 
 	e.bus.Notify(input.ID)
-	e.robotBus.Notify(ep.RobotID)
+	e.robotBus.Notify(result.RobotID)
 	e.listBus.Notify("list")
 	return result, nil
 }

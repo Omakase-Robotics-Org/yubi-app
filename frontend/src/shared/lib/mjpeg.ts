@@ -15,9 +15,9 @@ export function buildMjpegStreamUrl(options: MjpegUrlOptions): string {
     port,
     namespace,
     topic = "image_raw",
-    quality,
-    width,
-    height,
+    quality = 25,   // preview-only: lower JPEG quality to cut CPU (does NOT affect recorded data)
+    width = 320,    // downscale preview from source (e.g. 640x480) -> 320x240
+    height = 240,
     type,
   } = options;
   const topicPath = type ? `/${namespace}` : `/${namespace}/${topic}`;

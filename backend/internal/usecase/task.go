@@ -195,8 +195,11 @@ func (t *task) Update(ctx context.Context, input TaskUpdateInput) (model.Task, e
 		// Handle status change inside transaction
 		if input.Status != nil {
 			if *input.Status == openapi.TaskStatusCanceled {
-				// Any → Canceled: set directly
+				// Any → Canceled: set directly and release all queued Ready episodes
 				if err := tk.SetStatus(input.Status); err != nil {
+					return err
+				}
+				if err := t.episodeRepo.BulkCancelReadyByTaskID(ctx, tx, tk.IDNatural); err != nil {
 					return err
 				}
 			} else {

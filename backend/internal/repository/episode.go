@@ -62,4 +62,8 @@ type Episode interface {
 	// across all approved task versions for the given task.
 	SumDurationByTaskID(ctx context.Context, conn DBConn, taskID string) (int64, error)
 	Export(ctx context.Context, conn DBConn, filter EpisodeExportFilter) ([]EpisodeExportRow, error)
+	// BulkCancelReadyByTaskID sets collection_status=Cancelled for all Ready episodes
+	// belonging to the given task. Used when a task is cancelled to prevent orphaned
+	// Ready episodes from being started by robots.
+	BulkCancelReadyByTaskID(ctx context.Context, conn DBConn, taskID string) error
 }

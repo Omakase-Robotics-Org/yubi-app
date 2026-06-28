@@ -444,3 +444,27 @@ func (e *episode) SumDurationByTaskID(ctx context.Context, conn repository.DBCon
 
 	return total, nil
 }
+
+func (e *episode) BulkCancelReadyByTaskID(ctx context.Context, conn repository.DBConn, taskID string) error {
+	orgID, err := ccontext.OrganizationID(ctx)
+	if err != nil || orgID == "" {
+		return apperror.NewError(apperror.NewMessage(apperror.CodeBadRequest, "organization context required"))
+	}
+
+	_, err = conn.NewUpdate().
+		TableExpr("episode AS e").
+		Set("collection_status = ?", openapi.EpisodeCollectionStatusCancel).
+		Set("updated_at = NOW()").
+		Where("e.organization_id = ?", orgID).
+		Where("e.collection_status = ?", openapi.EpisodeCollectionStatusReady).
+		Where(`EXISTS (
+			SELECT 1 FROM task_version tv
+			WHERE tv.id_natural = e.task_version_id
+			  AND tv.task_id = ?
+		)`, taskID).
+		Exec(ctx)
+	if err != nil {
+		return apperror.WrapWithMessage(err, apperror.NewMessage(apperror.CodeDatabaseError, "failed to bulk cancel ready episodes for task %s: %v", taskID, err))
+	}
+	return nil
+}
