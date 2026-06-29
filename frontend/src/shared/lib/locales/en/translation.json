@@ -326,6 +326,28 @@
     "unknownCamera": "Unknown Camera",
     "notConfigured": "{{label}} not configured"
   },
+  "cameraHealth": {
+    "title": "Camera Health",
+    "fps": "{{fps}} fps",
+    "noCamera": "No camera",
+    "frameStopped": "FRAMES STOPPED",
+    "lowFps": "LOW FPS",
+    "slot": {
+      "center": "Center",
+      "left": "Left",
+      "right": "Right"
+    }
+  },
+  "currentTaskBanner": {
+    "task": "Task",
+    "noTask": "No task assigned",
+    "recording": "RECORDING",
+    "currentSubtask": "Current Subtask",
+    "progress": "({{completed}}/{{total}})",
+    "noActiveSubtask": "No active subtask",
+    "next": "Next",
+    "doubleClickGuide": "Double-click the right gripper to mark a subtask boundary on each transition."
+  },
   "tfVisualizer": {
     "hostNotConfigured": "Connection settings (host) are not configured for this robot.",
     "title": "TF Visualizer"

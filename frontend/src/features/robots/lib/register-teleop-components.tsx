@@ -22,6 +22,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 import { TeachMeBizCard } from "@/features/tasks";
 
+import { CameraHealthCard } from "../components/camera-health-card";
+import { CurrentTaskBanner } from "../components/current-task-banner";
 import {
   GateStatusBadge,
   GateGroupCell,
@@ -48,6 +50,22 @@ export function registerTeleopComponents() {
 
   registerLayoutComponent("task-information", (ctx) => (
     <TaskInformationCard ctx={ctx} />
+  ));
+
+  // Operator QC: current task / subtask banner (boundary-drift prevention).
+  registerLayoutComponent("current-task-banner", (ctx) => (
+    <CurrentTaskBanner ctx={ctx} />
+  ));
+
+  // Operator QC: per-camera health (USB-dropout detection).
+  registerLayoutComponent("camera-health", (ctx) => (
+    <CameraHealthCard
+      cameras={ctx.cameras ?? []}
+      host={ctx.host}
+      port={ctx.port}
+      streamConfig={ctx.streamConfig}
+      enabled={!!ctx.host && !!ctx.port}
+    />
   ));
 
   registerLayoutComponent("gate-information", (ctx) => (
