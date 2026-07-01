@@ -338,6 +338,22 @@
       "right": "右"
     }
   },
+  "trackingHealth": {
+    "title": "トラッキング状態",
+    "warningBanner": "コントローラー/HMDのトラッキングが途切れました — 撮り直してください",
+    "tracking": "追跡中",
+    "trackingLost": "追跡ロスト",
+    "slot": {
+      "left": "左コントローラー",
+      "right": "右コントローラー",
+      "hmd": "ヘッドセット"
+    },
+    "reason": {
+      "invalid": "姿勢が無効",
+      "untracked": "未追跡",
+      "stale": "信号なし"
+    }
+  },
   "currentTaskBanner": {
     "task": "タスク",
     "noTask": "タスク未割当",

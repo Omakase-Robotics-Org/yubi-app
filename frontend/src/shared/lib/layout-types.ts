@@ -75,6 +75,7 @@ export const DEFAULT_TELEOP_VIEWS: ViewsConfig = {
     ],
     sidebar: [
       { type: "camera-health" },
+      { type: "tracking-health" },
       { type: "task-information" },
       { type: "status-card" },
       { type: "3d-model" },
