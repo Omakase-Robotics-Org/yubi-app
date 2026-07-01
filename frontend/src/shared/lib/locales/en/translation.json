@@ -338,6 +338,22 @@
       "right": "Right"
     }
   },
+  "trackingHealth": {
+    "title": "Tracking Health",
+    "warningBanner": "Controller/HMD tracking lost — re-do this take",
+    "tracking": "Tracking",
+    "trackingLost": "Tracking lost",
+    "slot": {
+      "left": "Left controller",
+      "right": "Right controller",
+      "hmd": "Headset"
+    },
+    "reason": {
+      "invalid": "Pose invalid",
+      "untracked": "Not tracked",
+      "stale": "No signal"
+    }
+  },
   "currentTaskBanner": {
     "task": "Task",
     "noTask": "No task assigned",

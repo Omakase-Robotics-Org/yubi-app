@@ -32,6 +32,7 @@ import { SubtaskTimeline } from "../components/subtask-timeline";
 import { TeleoperationStatusCard } from "../components/teleoperation-status-card";
 import { TfVisualizer } from "../components/tf-visualizer";
 import { ThreeDModelCard } from "../components/three-d-model-card";
+import { TrackingHealthCard } from "../components/tracking-health-card";
 
 import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
@@ -65,6 +66,16 @@ export function registerTeleopComponents() {
       port={ctx.port}
       streamConfig={ctx.streamConfig}
       enabled={!!ctx.host && !!ctx.port}
+    />
+  ));
+
+  // Operator QC: Quest controller / HMD tracking health (bimanual-EE
+  // "no TF quest_origin -> {left,right}_hand_root" prevention).
+  registerLayoutComponent("tracking-health", (ctx) => (
+    <TrackingHealthCard
+      host={ctx.host}
+      rosbridgePort={ctx.rosbridgePort}
+      enabled={!!ctx.host}
     />
   ));
 
