@@ -17,6 +17,12 @@ var rolePermissions = map[openapi.UserRole]map[string]bool{
 	openapi.Admin: {
 		// Fleet
 		"fleet:read": true,
+		// Organization
+		// The organization name is the `org=` segment of every recording's
+		// object key, so an admin must be able to correct it. Reads are in
+		// authzBypassOperations; create/delete stay unavailable to every role
+		// because an organization is the tenant boundary itself.
+		"org:update": true,
 		// Site
 		"site:create": true, "site:list": true, "site:get_detail": true,
 		"site:update": true, "site:delete": true,

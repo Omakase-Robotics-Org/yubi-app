@@ -23,6 +23,19 @@ func TestHasPermission(t *testing.T) {
 		{name: "Admin can delete robot", role: openapi.Admin, action: "robot:delete", want: true},
 		{name: "Admin can create episode", role: openapi.Admin, action: "episode:create", want: true},
 
+		// Organization: the name is the `org=` segment of every recording's
+		// object key. Before this grant existed, UpdateOrganizationById was
+		// mapped to "org:update" but no role held it, so PUT /organizations/{id}
+		// was a hard 403 for everyone and org= was frozen at its seeded value.
+		{name: "Admin can update organization", role: openapi.Admin, action: "org:update", want: true},
+		{name: "DataEngineer cannot update organization", role: openapi.DataEngineer, action: "org:update", want: false},
+		{name: "Manager cannot update organization", role: openapi.Manager, action: "org:update", want: false},
+		{name: "Operator cannot update organization", role: openapi.Operator, action: "org:update", want: false},
+		{name: "Viewer cannot update organization", role: openapi.Viewer, action: "org:update", want: false},
+		// Creating and deleting an organization stays unavailable to every role.
+		{name: "Admin cannot create organization", role: openapi.Admin, action: "org:create", want: false},
+		{name: "Admin cannot delete organization", role: openapi.Admin, action: "org:delete", want: false},
+
 		// DataEngineer: no location create/delete, no user create/delete/update_role
 		{name: "DataEngineer can list location", role: openapi.DataEngineer, action: "location:list", want: true},
 		{name: "DataEngineer cannot create location", role: openapi.DataEngineer, action: "location:create", want: false},
