@@ -149,7 +149,7 @@ func run(ctx context.Context) error {
 	orgUsecase := usecase.NewOrganization(orgRepo, db)
 	siteUsecase := usecase.NewSite(siteRepo, db)
 	locUsecase := usecase.NewLocation(locRepo, db)
-	robotUsecase := usecase.NewRobot(robotRepo, robotStatusRepo, robotUptimeDeltaRepo, db)
+	robotUsecase := usecase.NewRobot(robotRepo, robotStatusRepo, robotUptimeDeltaRepo, locRepo, db)
 	robotStatusBus := event.NewBus()
 	robotDeviceUsecase := usecase.NewRobotDevice(robotRepo, robotStatusRepo, robotUptimeDeltaRepo, db, logger, robotStatusBus)
 	taskTagUsecase := usecase.NewTaskTag(taskTagRepo, db)
