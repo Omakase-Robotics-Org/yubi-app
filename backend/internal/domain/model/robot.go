@@ -107,6 +107,13 @@ func (r *Robot) SetName(name string) error {
 	return r.validate()
 }
 
+// SetLocationID moves the robot to another location. LocationName/SiteID/
+// SiteName are join-derived and are refreshed when the robot is re-read.
+func (r *Robot) SetLocationID(locationID string) error {
+	r.LocationID = locationID
+	return r.validate()
+}
+
 func (r *Robot) SetRobotType(robotType string) error {
 	r.RobotType = &robotType
 	return r.validate()

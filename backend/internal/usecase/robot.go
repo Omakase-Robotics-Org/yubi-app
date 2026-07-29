@@ -49,11 +49,12 @@ type robot struct {
 	repo            repository.Robot
 	robotStatusRepo repository.RobotStatusRepository
 	uptimeDeltaRepo repository.RobotUptimeDeltaRepository
+	locationRepo    repository.Location
 	db              *bun.DB
 }
 
-func NewRobot(repo repository.Robot, robotStatusRepo repository.RobotStatusRepository, uptimeDeltaRepo repository.RobotUptimeDeltaRepository, db *bun.DB) *robot {
-	return &robot{repo: repo, robotStatusRepo: robotStatusRepo, uptimeDeltaRepo: uptimeDeltaRepo, db: db}
+func NewRobot(repo repository.Robot, robotStatusRepo repository.RobotStatusRepository, uptimeDeltaRepo repository.RobotUptimeDeltaRepository, locationRepo repository.Location, db *bun.DB) *robot {
+	return &robot{repo: repo, robotStatusRepo: robotStatusRepo, uptimeDeltaRepo: uptimeDeltaRepo, locationRepo: locationRepo, db: db}
 }
 
 func (r *robot) Create(ctx context.Context, input RobotCreateInput) (model.Robot, error) {
@@ -162,6 +163,32 @@ func (r *robot) Update(ctx context.Context, input RobotUpdateInput) (model.Robot
 func (r *robot) update(ctx context.Context, robot model.Robot, input RobotUpdateInput) (model.Robot, error) {
 	if input.Name != nil {
 		if err := robot.SetName(*input.Name); err != nil {
+			return model.Robot{}, err
+		}
+	}
+	// The persistence layer never writes organization_id, so accepting a
+	// different one would be a silent no-op. Say so instead.
+	if input.OrganizationID != "" && input.OrganizationID != robot.OrganizationID {
+		return model.Robot{}, apperror.NewError(apperror.NewMessage(apperror.CodeBadRequest, "a robot cannot be moved to another organization"))
+	}
+	// The location is part of the robot's recorded provenance: the collection
+	// stack reads location_name/site_name from GET /robot/me and stamps them
+	// into every episode's meta.json, which in turn becomes the
+	// `site=…/location=…` segments of the recording's object key. Silently
+	// ignoring the requested location leaves recordings filed under the old
+	// (often seeded) location forever, so validate it and apply it.
+	if input.LocationID != "" && input.LocationID != robot.LocationID {
+		loc, err := r.locationRepo.GetByID(ctx, r.db, input.LocationID)
+		if err != nil {
+			return model.Robot{}, err
+		}
+		// A robot may not be moved out of its organization (the persistence
+		// layer never writes organization_id), so cross-org locations must be
+		// rejected rather than written and silently ignored.
+		if loc.OrganizationID != robot.OrganizationID {
+			return model.Robot{}, apperror.NewError(apperror.NewMessage(apperror.CodeBadRequest, "location does not belong to the robot's organization"))
+		}
+		if err := robot.SetLocationID(input.LocationID); err != nil {
 			return model.Robot{}, err
 		}
 	}

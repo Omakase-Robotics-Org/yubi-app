@@ -192,6 +192,12 @@ func (c *controller) UpdateRobotById(ctx context.Context, request openapi.Update
 	if request.Body.Name != nil {
 		input.Name = request.Body.Name
 	}
+	if request.Body.LocationId != nil {
+		input.LocationID = *request.Body.LocationId
+	}
+	if request.Body.OrganizationId != nil {
+		input.OrganizationID = *request.Body.OrganizationId
+	}
 	if request.Body.RobotType != nil {
 		input.RobotType = request.Body.RobotType
 	}
